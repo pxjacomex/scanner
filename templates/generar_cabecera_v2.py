@@ -9,7 +9,8 @@ app sigue siendo válida.
 
 Cambios respecto a la plantilla actual (ver README de la propuesta):
   1. Contorno de los casilleros más grueso y oscuro (0.30 mm, gris 20 %).
-  2. Etiquetas P1..P5 a 2.5 mm del casillero A (antes 1.3 mm).
+  2. Etiquetas P1..P5 a 2.5 mm del casillero A (antes 1.3 mm), numeradas por
+     filas (P1 P2 P3 / P4 P5) como en la cabecera v3.
   3. Tira de parches más alta (6.4 mm en vez de 4.9) con los mismos centros.
   4. Dos marcadores ArUco intermedios (ids 4 y 5, 5 mm) en la columna central,
      para rectificar por tramos en el futuro; la app actual los ignora.
@@ -51,7 +52,7 @@ for id_, (cx, cy) in {0: (6.6, 6.09), 1: (203.4, 6.09), 2: (6.6, 19.89), 3: (203
     marker(id_, cx, cy, 6.0)
 
 # ---------- 2. Marcadores intermedios (nuevos, 5 mm, columna central) ----------
-MID_X = 122.99   # centrado entre el cuadro D de P1/P2 (borde 119.19) y la etiqueta P3/P4: 1.3 mm de aire a cada lado
+MID_X = 122.99   # centrado entre el cuadro D de P1/P4 (borde 119.19) y la etiqueta P2/P5: 1.3 mm de aire a cada lado
 marker(4, MID_X, 14.03, 5.0)
 marker(5, MID_X, 20.83, 5.0)
 
@@ -76,7 +77,9 @@ for i in range(10):
     casillero(17.0 + 6.8 * i, 14.00, str(i))
     casillero(17.0 + 6.8 * i, 20.80, str(i))
 # Preguntas
-PREG = {'P1': (96.79, 14.03), 'P2': (96.79, 20.83), 'P3': (135.19, 14.03), 'P4': (135.19, 20.83), 'P5': (173.60, 14.05)}
+# Numeración por filas (como la cabecera v3): fila 1 = P1 P2 P3, fila 2 = P4 P5.
+# Mismas posiciones de casilleros que antes, cuando iba por columnas (P1/P2, P3/P4, P5).
+PREG = {'P1': (96.79, 14.03), 'P2': (135.19, 14.03), 'P3': (173.60, 14.05), 'P4': (96.79, 20.83), 'P5': (135.19, 20.83)}
 LABEL_GAP = 2.5                        # antes 1.3 mm entre etiqueta y casillero A
 for nombre, (x0, y) in PREG.items():
     for j, letra in enumerate('ABCD'):

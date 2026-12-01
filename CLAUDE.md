@@ -52,8 +52,8 @@ Además: la interfaz y los comentarios del código están en **español**; mante
 | `.nojekyll` | Evita que GitHub Pages procese el sitio con Jekyll (sirve los archivos tal cual). |
 | `manifest.webmanifest`, `icons/` | Metadatos e iconos para instalar como app en Android. |
 | `templates/plantilla_A4.pdf` | Plantilla imprimible que se escanea (cabecera v2). Se genera con `generar_cabecera_v2.py` (cabecera) + `integrar_cabecera_v2.py` (la monta sobre el cuerpo de preguntas de `plantilla_A4_v1.pdf`). |
-| `templates/plantilla_A4_v1.pdf` | Plantilla original (histórico). Misma geometría de marcadores, casilleros y parches que la v2: la calibración por defecto sirve para ambas. |
-| `templates/cabecera_v2.*` | Cabecera v2 sola (PNG 300 dpi, PDF vectorial) y comparación con la v1. |
+| `templates/plantilla_A4_v1.pdf` | Plantilla original (histórico). Misma geometría de marcadores, casilleros y parches que la v2: la calibración por defecto sirve para ambas. Sus rótulos P1..P5 se renumeraron por filas con `renumerar_plantilla_v1.py` (solo cambia el dígito de cada rótulo). |
+| `templates/cabecera_v2.*` | Cabecera v2 sola, de **5 preguntas** (PNG 300 dpi, PDF vectorial) y comparación con la v1. Preguntas numeradas por filas: fila 1 = P1 P2 P3, fila 2 = P4 P5. |
 | `templates/cabecera_v3.*` | Cabecera v3 de **10 preguntas** (PNG 300 dpi, PDF vectorial). Igual que la v2 más una fila de cuadrícula (paso 6,8 mm) con P7..P10; los marcadores 2 y 3 y la tira de parches bajan a esa fila; marcadores 0, 1, 4 y 5, ID, F, nombre y fecha no cambian. La genera `generar_cabecera_v3.py`; la app la lee con la cabecera "10 preguntas" (`PLANTILLAS['10']`). |
 | `templates/plantilla_A4_horizontal.docx` | Documento Word compatible con Google Docs: A4 horizontal, cabecera v2 (sin la línea de instrucción) como imagen a 600 dpi en la sección de encabezado, escalada al ancho útil (287 mm), márgenes de 4 mm arriba y a los lados; el cuerpo lleva las preguntas de la plantilla como párrafos editables. Lo genera `generar_plantilla_docx.py` (python-docx). La cabecera escalada se reconoce igual: la app solo usa proporciones relativas a los marcadores. |
 | `templates/plantilla_A4_horizontal_10preguntas.docx` | Lo mismo con la cabecera v3 (10 preguntas) y un cuerpo con 10 preguntas de relleno (`1:` … `10:` con a) b) c) d)) para editar. `generar_plantilla_docx.py <png> <docx> --preguntas 10`. |
@@ -93,6 +93,16 @@ Además: la interfaz y los comentarios del código están en **español**; mante
 - Las coordenadas de `PLANTILLAS['10']` salen de `templates/generar_cabecera_v3.py`
   (marco: x − 1,56, y − 1,05). `pruebas/regresion.html` elige la cabecera por el
   nombre de la foto (P1..P5 → 5; P1..P10 → 10).
+- **Las dos cabeceras numeran las preguntas por filas**, de izquierda a derecha:
+  en la de 5, fila 1 = P1 P2 P3 y fila 2 = P4 P5; en la de 10, P1-P3, P4-P6 y
+  P7-P10. Antes la cabecera de 5 numeraba por columnas (P1/P2, P3/P4,
+  P5): los casilleros no se movieron, solo cambió qué pregunta es cada bloque
+  (nueva ← antigua: P2 ← P3, P3 ← P5, P4 ← P2, P5 ← P4). Por eso la calibración
+  de 5 preguntas se guarda con otra clave (`omr_calibration_5p_v3`) y la que
+  hubiera en `omr_calibration_v2` se migra renombrando los grupos
+  (`migracion_calib` en `PLANTILLAS['5']`, `calibracionMigrada`). **Una hoja
+  impresa con los rótulos antiguos se lee con la numeración nueva**: no mezclar
+  hojas antiguas con la clave nueva.
 
 ## Cómo lee la hoja (y por qué hay anclaje)
 
@@ -104,8 +114,8 @@ Además: la interfaz y los comentarios del código están en **español**; mante
 - **Las coordenadas por defecto están derivadas del PDF de la plantilla**
   (`CALIBRATION_DEFAULT`, `TONE_PATCHES_DEFAULT.coords`, `GEOM.MARCADORES_MM`),
   no medidas sobre fotos. Si cambia la plantilla, recalcularlas a partir de la
-  geometría del PDF (ver `templates/generar_cabecera_v2.py`) y subir las claves
-  `STORAGE_KEY_CALIB` / `STORAGE_KEY_TONE_PATCHES` si cambia el marco.
+  geometría del PDF (ver `templates/generar_cabecera_v2.py`) y cambiar las claves
+  `storage_calib` / `storage_tonos` de `PLANTILLAS` si cambia el marco.
 - **Cabecera v2 (marcadores centrales 4 y 5):** si se detectan, `rectificar`
   usa dos homografías (izquierda 0-4-5-2, derecha 4-1-3-5) unidas en la columna
   central (`GEOM.MARCADORES_MM`, x = 121.42 mm), así un doblez por el centro se absorbe como
