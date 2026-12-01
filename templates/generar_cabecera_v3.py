@@ -67,7 +67,7 @@ for i in range(10):
     casillero(17.0 + 6.8 * i, 20.80, str(i))
 
 # Preguntas: 3 por fila a la derecha del ID (filas 1 y 2) y 4 en la fila 3.
-# Columnas: 96.79 (como P1/P2 v2), 135.19 (como P3/P4 v2), 173.60 (como P5 v2);
+# Columnas: 96.79 (P1/P4, como en la v2), 135.19 (P2/P5, como en la v2), 173.60 (P3, como en la v2);
 # en la fila 3, P7 y P8 van alineados con las columnas de dígitos 1-4 y 6-9.
 COL = [96.79, 135.19, 173.60]
 PREG = {

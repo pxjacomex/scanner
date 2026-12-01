@@ -21,7 +21,9 @@ los guardados en el dispositivo, así el resultado es reproducible.
    `studentId_<ID>_form_<F>_P1_<r>_P2_<r>_P3_<r>_P4_<r>_P5_<r>.jpg`
    donde `<r>` es la letra marcada (`A`…`D`), `null` si está vacía, o `amb` si
    hay dos marcas y debe salir ambigua. Ejemplo:
-   `studentId_24_form_1_P1_A_P2_C_P3_D_P4_B_P5_null.jpg`.
+   `studentId_24_form_1_P1_A_P2_D_P3_null_P4_C_P5_B.jpg`.
+   Los números de pregunta son los de la numeración actual de la cabecera, por
+   filas: fila 1 = P1 P2 P3, fila 2 = P4 P5 (en la de 10: P1-P3, P4-P6, P7-P10).
 2. Subirla a esta carpeta.
 3. Añadir el nombre a `fotos.json`.
 
@@ -32,6 +34,12 @@ Con la cabecera de **10 preguntas** el patrón sigue hasta `P10_<r>`
 (`..._P5_<r>_P6_<r>_…_P10_<r>`); la página elige la cabecera según el nombre
 tenga 5 o 10 preguntas. `generar_foto_sintetica_10p.py` fabrica la foto
 sintética de 10 preguntas a partir de `templates/cabecera_v3.pdf`.
+
+Las dos fotos de 5 preguntas (`studentId_24_…` y `studentId_42_…`) son de hojas
+impresas cuando la cabecera numeraba por columnas (P1/P2, P3/P4, P5): en la
+imagen los rótulos impresos son los antiguos, pero los casilleros están en el
+mismo sitio y el nombre del archivo dice lo que la app debe leer con la
+numeración actual.
 
 Después de la última `P<n>_<r>` el nombre puede llevar un sufijo libre (por ejemplo
 `_v2_doblada_sintetica`) para describir la foto. Las "sintéticas" se generan a

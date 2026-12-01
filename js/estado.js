@@ -255,17 +255,23 @@ const PLANTILLAS = {
       D1: { x0: 15.44,  y: 12.95, paso_x: 6.80 },
       D2: { x0: 15.44,  y: 19.75, paso_x: 6.80 },
       F:  { x0: 185.54, y: 4.65,  paso_x: 6.80 },
+      // Numeración por filas, como en la cabecera de 10 preguntas:
+      // fila 1 = P1 P2 P3, fila 2 = P4 P5. Los casilleros no se movieron;
+      // antes iba por columnas (P1/P2, P3/P4, P5).
       P1: { x0: 95.23,  y: 12.98, paso_x: 6.80 },
-      P2: { x0: 95.23,  y: 19.78, paso_x: 6.80 },
-      P3: { x0: 133.63, y: 12.98, paso_x: 6.80 },
-      P4: { x0: 133.63, y: 19.78, paso_x: 6.80 },
-      P5: { x0: 172.04, y: 13.00, paso_x: 6.80 },
+      P2: { x0: 133.63, y: 12.98, paso_x: 6.80 },
+      P3: { x0: 172.04, y: 13.00, paso_x: 6.80 },
+      P4: { x0: 95.23,  y: 19.78, paso_x: 6.80 },
+      P5: { x0: 133.63, y: 19.78, paso_x: 6.80 },
       // Tamaño común de todos los casilleros (lado del cuadrado, en mm). El cuadro
       // impreso mide 4.0 mm; 4.2 deja 0.1 mm de holgura por lado.
       roi_size: 4.2,
     },
-    // v2 = marco en mm reales (las calibraciones guardadas con el marco antiguo no sirven)
-    storage_calib: 'omr_calibration_v2',
+    // v3 = numeración por filas. Una calibración guardada con la numeración por
+    // columnas (clave v2) se migra: cada pregunta nueva toma los ajustes de la
+    // antigua que ocupaba su posición (migracion_calib.mapa: nueva ← antigua).
+    storage_calib: 'omr_calibration_5p_v3',
+    migracion_calib: { desde: 'omr_calibration_v2', mapa: { P1: 'P1', P2: 'P3', P3: 'P5', P4: 'P2', P5: 'P4' } },
     storage_tonos: 'omr_tone_patches_v3',
   },
   '10': {
@@ -359,9 +365,28 @@ let CALIBRATION_DEFAULT = JSON.parse(JSON.stringify(PLANTILLAS['5'].calibracion)
 // Calibracion activa (cargada de localStorage al inicio, o default)
 let CALIBRATION = JSON.parse(JSON.stringify(CALIBRATION_DEFAULT));
 
+// Calibración guardada con una clave anterior de la cabecera (si la hay),
+// renombrando los grupos según migracion_calib.mapa. Devuelve el JSON o null.
+function calibracionMigrada(p) {
+  const m = p.migracion_calib;
+  if (!m) return null;
+  const viejo = localStorage.getItem(m.desde);
+  if (!viejo) return null;
+  const antes = JSON.parse(viejo);
+  const nuevo = Object.assign({}, antes);
+  for (const [dest, orig] of Object.entries(m.mapa)) nuevo[dest] = antes[orig];
+  return JSON.stringify(nuevo);
+}
+
 function loadCalibration() {
   try {
-    const stored = localStorage.getItem(getPlantilla().storage_calib);
+    const p = getPlantilla();
+    let stored = localStorage.getItem(p.storage_calib);
+    let migrada = false;
+    if (!stored) {
+      stored = calibracionMigrada(p);
+      migrada = !!stored;
+    }
     if (stored) {
       const parsed = JSON.parse(stored);
       // Validar que tenga los grupos esperados por la cabecera en uso
@@ -375,6 +400,8 @@ function loadCalibration() {
           parsed.roi_size = CALIBRATION_DEFAULT.roi_size;
         }
         CALIBRATION = parsed;
+        // La calibración migrada (y válida) queda guardada con la clave nueva
+        if (migrada) localStorage.setItem(p.storage_calib, JSON.stringify(parsed));
         return true;
       }
     }
